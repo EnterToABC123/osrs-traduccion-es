@@ -100,8 +100,9 @@ public interface TraduccionEspanolConfig extends Config {
     @ConfigItem(
         keyName = "recordMissingTranslations",
         name = "Registrar textos sem tradução",
-        description = "Salva na pasta 'sem-traducao' (dentro da pasta de dados do plugin) os textos que não "
-            + "estão no dicionário (diálogos, falas, mensagens do jogo). Nada é enviado pela internet.",
+        description = "Salva em .runelite/plugin-data/osrs-traduccion-es/sem-traducao os textos do jogo que ainda "
+            + "não têm tradução, para poder enviá-los e ajudar a traduzir. Não salva chats nem nomes de outros "
+            + "jogadores, e o seu nome vira [player]. Nada é enviado pela internet.",
         section = translationCorrection,
         position = 4
     )

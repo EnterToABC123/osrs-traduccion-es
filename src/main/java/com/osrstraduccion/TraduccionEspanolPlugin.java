@@ -67,6 +67,14 @@ public class TraduccionEspanolPlugin extends Plugin {
     private static final int TRUNCATED_DIALOG_LENGTH = 190; // con margen por espacios o colores quitados
     private static final int CHAT_OVERLAY = 263;
     private static final int PRIVATE_CHAT = 163; // mensajes privados sobre la pantalla (dentro de 161)
+    /**
+     * Ventanas que muestran nombres de otros jugadores (canal de chat, clan, grupo ironman, intercambio, duelos,
+     * récords...). Se traducen, pero lo que no esté en el diccionario nunca se registra.
+     */
+    private static final Set<Integer> PEOPLE_INTERFACES = Set.of(
+        7, 74, 88, 89, 93, 94, 199, 334, 335, 336,
+        689, 690, 693, 695, 699, 700, 701, 702, 703, 706,
+        721, 726, 730, 744, 783, 894);
     private static final int MUSIC_PLAYER = 239;
     private static final int FRIENDS_LIST = 429;
     private static final int IGNORE_LIST = 432;
@@ -408,14 +416,39 @@ public class TraduccionEspanolPlugin extends Plugin {
 
     private void recordMissingTranslation(String fileName, String source, String text) {
         MissingTranslationRecorder recorder = missingTranslationRecorder;
-        // El nombre del propio personaje (cabecera de los diálogos) no es un texto a traducir
-        if (recorder != null && client.getLocalPlayer() != null
-            && text != null && text.trim().equalsIgnoreCase(client.getLocalPlayer().getName())) {
+        if (recorder == null || text == null) {
             return;
         }
-        if (recorder != null) {
-            recorder.record(fileName, source, text);
+        // El registro se puede compartir: el nombre del propio personaje se cambia por [player], que además es
+        // como va en el diccionario ("I'm [player] and I promise..."). Solo el nombre no se registra.
+        String name = client.getLocalPlayer() != null ? client.getLocalPlayer().getName() : null;
+        if (name != null && !name.isEmpty()) {
+            // Los nombres con espacio a veces llegan con espacio duro ( )
+            String plainName = name.replace(' ', ' ');
+            if (text.trim().replace(' ', ' ').equalsIgnoreCase(plainName)) {
+                return;
+            }
+            text = replaceIgnoreCase(replaceIgnoreCase(text, name, "[player]"), plainName, "[player]");
         }
+        recorder.record(fileName, source, text);
+    }
+
+    /** Reemplazo sin expresiones regulares (se llama a menudo, con cada texto sin traducir). */
+    static String replaceIgnoreCase(String text, String target, String replacement) {
+        String lowerText = text.toLowerCase(Locale.ROOT);
+        String lowerTarget = target.toLowerCase(Locale.ROOT);
+        int at = lowerText.indexOf(lowerTarget);
+        if (at < 0 || lowerText.length() != text.length()) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        int from = 0;
+        while (at >= 0) {
+            out.append(text, from, at).append(replacement);
+            from = at + target.length();
+            at = lowerText.indexOf(lowerTarget, from);
+        }
+        return out.append(text, from, text.length()).toString();
     }
 
     /** Nome do dicionário ao qual pertence um mapa do estado atual (para o registro). */
@@ -1075,6 +1108,7 @@ public class TraduccionEspanolPlugin extends Plugin {
         // Las listas de amigos e ignorados muestran nombres de otras personas: tampoco se registran.
         boolean mayShowOtherPeople = interfaceId == CHAT_OVERLAY || interfaceId == CHATBOX_UNIVERSE
             || interfaceId == FRIENDS_LIST || interfaceId == IGNORE_LIST
+            || PEOPLE_INTERFACES.contains(interfaceId)
             // Ventanas del juego cargadas durante el login: se buscan en bienvenida solo de paso
             // (se vuelven a traducir al entrar), así que sus fallos no cuentan
             || (interfaceId != WELCOME_SCREEN && loginInterfaceGroups.contains(interfaceId));

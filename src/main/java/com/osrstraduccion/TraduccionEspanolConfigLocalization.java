@@ -257,9 +257,9 @@ final class TraduccionEspanolConfigLocalization {
             "Escolhe entre os dicionários remotos e os JSONs locais da pasta 'local' dentro da pasta de dados do plugin no RuneLite",
             "Elige entre los diccionarios remotos y los JSON locales de la carpeta 'local' dentro de la carpeta de datos del plugin en RuneLite");
         add(texts, "Registrar textos sem tradução", "Registrar textos sem tradução", "Registrar textos sin traducir");
-        add(texts, "Salva na pasta 'sem-traducao' (dentro da pasta de dados do plugin) os textos que não estão no dicionário (diálogos, falas, mensagens do jogo). Nada é enviado pela internet.",
-            "Salva na pasta 'sem-traducao' (dentro da pasta de dados do plugin) os textos que não estão no dicionário (diálogos, falas, mensagens do jogo). Nada é enviado pela internet.",
-            "Guarda en la carpeta 'sem-traducao' (dentro de la carpeta de datos del plugin) los textos que no están en el diccionario (diálogos, frases, mensajes del juego). No se envía nada por internet.");
+        add(texts, "Salva em .runelite/plugin-data/osrs-traduccion-es/sem-traducao os textos do jogo que ainda não têm tradução, para poder enviá-los e ajudar a traduzir. Não salva chats nem nomes de outros jogadores, e o seu nome vira [player]. Nada é enviado pela internet.",
+            "Salva em .runelite/plugin-data/osrs-traduccion-es/sem-traducao os textos do jogo que ainda não têm tradução, para poder enviá-los e ajudar a traduzir. Não salva chats nem nomes de outros jogadores, e o seu nome vira [player]. Nada é enviado pela internet.",
+            "Guarda en .runelite/plugin-data/osrs-traduccion-es/sem-traducao los textos del juego que aún no están traducidos, para poder enviarlos y ayudar a traducirlos. No guarda chats ni nombres de otros jugadores, y tu nombre se cambia por [player]. No se envía nada por internet.");
         add(texts, "Remota", "Remota", "Remota");
         add(texts, "Local", "Local", "Local");
         add(texts, "Caminho dos JSONs", "Caminho dos JSONs", "Ruta de los JSON");

@@ -1,6 +1,6 @@
 # Cómo ayudar con la traducción
 
-¡Gracias por querer ayudar! Hay dos formas. Toda sugerencia se revisa antes de publicarse.
+¡Gracias por querer ayudar! Hay varias formas. Toda sugerencia se revisa antes de publicarse.
 
 ## 1. La fácil: sugerir una traducción
 
@@ -11,7 +11,20 @@
 
 Con eso basta. Lo revisamos, lo añadimos y llega solo a todos los jugadores (no hay que reinstalar nada).
 
-## 2. Para quien sabe usar GitHub: editar los diccionarios
+## 2. Enviar tu registro de textos sin traducir
+
+El plugin puede anotar solo los textos que te salen en inglés mientras juegas:
+
+1. En la configuración del plugin activa **Registrar textos sin traducir**.
+2. Juega normalmente.
+3. Comprime el archivo `.runelite\plugin-data\osrs-traduccion-es\sem-traducao\ESP.jsonl` en un ZIP y
+   envíalo con el formulario
+   [📦 Enviar mi registro](https://github.com/EnterToABC123/osrs-traduccion-es/issues/new?template=3-enviar-registro.yml).
+
+El registro **no guarda chats, mensajes privados ni nombres de otros jugadores**, y tu nombre aparece como
+`[player]`. Es un archivo de texto: puedes abrirlo con el Bloc de notas y revisarlo antes de enviarlo.
+
+## 3. Para quien sabe usar GitHub: editar los diccionarios
 
 Las traducciones están en el repositorio
 [EnterToABC123/osrs-translate-translations](https://github.com/EnterToABC123/osrs-translate-translations),

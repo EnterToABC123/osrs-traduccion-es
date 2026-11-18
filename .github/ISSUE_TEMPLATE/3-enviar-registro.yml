@@ -1,0 +1,29 @@
+name: "📦 Enviar mi registro de textos sin traducir"
+description: Comparte la lista de textos que el plugin vio en inglés mientras jugabas.
+title: "[Registro] "
+labels: ["registro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Cómo conseguir el registro**
+        1. En RuneLite abre la configuración de **OSRS Traducción Español** y activa **Registrar textos sin traducir**.
+        2. Juega normalmente. El plugin va anotando los textos que salen en inglés.
+        3. Abre la carpeta `.runelite\plugin-data\osrs-traduccion-es\sem-traducao`
+           (en Windows: pega `%USERPROFILE%\.runelite\plugin-data\osrs-traduccion-es\sem-traducao` en la barra del Explorador).
+        4. Haz clic derecho en el archivo `ESP.jsonl` → **Comprimir en archivo ZIP** y arrastra el `.zip` abajo.
+
+        **Privacidad:** el registro solo guarda textos del juego. No guarda chats, mensajes privados ni nombres de
+        otros jugadores, y tu nombre aparece como `[player]`. Puedes abrir el archivo con el Bloc de notas y revisarlo antes de enviarlo.
+  - type: textarea
+    id: archivo
+    attributes:
+      label: Archivo del registro (.zip)
+      description: Arrastra aquí el ZIP con tu ESP.jsonl.
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: ¿Qué estabas haciendo? (opcional)
+      description: Por ejemplo, qué quest, minijuego o zona. Nos ayuda a traducir mejor.
