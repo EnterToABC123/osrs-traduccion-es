@@ -715,6 +715,10 @@ public class TraduccionEspanolPlugin extends Plugin {
 
     @Subscribe
     public void onGameTick(GameTick event) {
+        // Por si la ventana de Ajustes cambió sin un clic (desplazarse, escribir en el buscador)
+        if (config.enableSettings() && isVisible(SETTINGS)) {
+            translateInterface(SETTINGS);
+        }
         if (translatePanelsOnNextTick) {
             translatePanelsOnNextTick = false;
             sidePanelRetranslateFrames = 3;
@@ -816,6 +820,10 @@ public class TraduccionEspanolPlugin extends Plugin {
             if (bankPinRoot != null && !bankPinRoot.isHidden()) {
                 clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(BANK_PIN)));
             }
+            // La ventana de Ajustes se vuelve a escribir en inglés al cambiar de categoría o buscar
+            if (isVisible(SETTINGS)) {
+                clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(SETTINGS)));
+            }
         }
 
         if (!skillGuideOpen || !config.enableSkillGuide()) {
@@ -855,6 +863,11 @@ public class TraduccionEspanolPlugin extends Plugin {
             skillGuideNeedsTranslation = false;
             translateInterface(skillGuideInterfaceId);
         }
+    }
+
+    private boolean isVisible(int interfaceId) {
+        Widget root = client.getWidget(interfaceId, 0);
+        return root != null && !root.isHidden();
     }
 
     private int findVisibleInterface(int[] interfaceIds) {
