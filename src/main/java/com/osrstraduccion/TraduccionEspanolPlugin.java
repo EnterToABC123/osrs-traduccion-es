@@ -841,9 +841,55 @@ public class TraduccionEspanolPlugin extends Plugin {
         }
     }
 
+    /** Recuadros que salen al pasar el ratón por una estadística o una plegaria. */
+    private static final int[] HOVER_TOOLTIPS = {
+        InterfaceID.Stats.TOOLTIP,
+        InterfaceID.Prayerbook.TOOLTIP,
+    };
+    private final String[] lastHoverTooltipText = new String[HOVER_TOOLTIPS.length];
+
+    /**
+     * El juego reescribe estos recuadros cada vez que pasas el ratón por otro elemento. Solo se traducen cuando
+     * su texto cambia (comparar unas pocas cadenas por fotograma es barato; traducir no).
+     */
+    private void translateHoverTooltips() {
+        if (!config.enableSettings()) {
+            return;
+        }
+        for (int i = 0; i < HOVER_TOOLTIPS.length; i++) {
+            Widget tooltip = client.getWidget(HOVER_TOOLTIPS[i]);
+            if (tooltip == null || tooltip.isHidden()) {
+                continue;
+            }
+            String text = tooltipText(tooltip);
+            if (text.equals(lastHoverTooltipText[i])) {
+                continue;
+            }
+            translateWidget(tooltip, HOVER_TOOLTIPS[i] >>> 16);
+            lastHoverTooltipText[i] = tooltipText(tooltip);
+        }
+    }
+
+    private static String tooltipText(Widget tooltip) {
+        StringBuilder text = new StringBuilder();
+        if (tooltip.getText() != null) {
+            text.append(tooltip.getText());
+        }
+        Widget[] children = tooltip.getDynamicChildren();
+        if (children != null) {
+            for (Widget child : children) {
+                if (child != null && child.getText() != null) {
+                    text.append('|').append(child.getText());
+                }
+            }
+        }
+        return text.toString();
+    }
+
     @Subscribe
     public void onBeforeRender(BeforeRender event) {
         suppressMouseHighlightTooltipForTranslatedMenuOptions();
+        translateHoverTooltips();
         translateDynamicInterfaces();
         retranslateSidePanels();
 
