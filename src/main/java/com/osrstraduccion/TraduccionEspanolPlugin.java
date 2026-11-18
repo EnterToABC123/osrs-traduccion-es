@@ -98,6 +98,7 @@ public class TraduccionEspanolPlugin extends Plugin {
     private static final int CRAFTING_GOLD = 446;
     private static final int TOPLEVEL_OSRS_STRETCH = 161;
     private static final int LOGIN_GROUP_SCAN_LIMIT = 900;
+    private static final int LOGIN_CHILD_SCAN_LIMIT = 200;
     private static final String REMOTE_MANIFEST_URL = RemoteTranslationService.DEFAULT_MANIFEST_URL;
     private static final int REMOTE_UPDATE_INTERVAL_MINUTES = 60;
     private static final int LOCAL_TRANSLATION_POLL_SECONDS = 2;
@@ -721,9 +722,15 @@ public class TraduccionEspanolPlugin extends Plugin {
 
     private void inspectVisibleLoginGroups() {
         for (int groupId = 0; groupId <= LOGIN_GROUP_SCAN_LIMIT; groupId++) {
-            // Una interfaz cargada siempre tiene el componente 0: basta con mirar ese
-            if (!loginInterfaceGroups.contains(groupId) && client.getWidget(groupId, 0) != null) {
-                loginInterfaceGroups.add(groupId);
+            if (loginInterfaceGroups.contains(groupId)) {
+                continue;
+            }
+            // No basta con mirar el componente 0: la ventana principal (161) y otras pueden no tenerlo
+            for (int childId = 0; childId < LOGIN_CHILD_SCAN_LIMIT; childId++) {
+                if (client.getWidget(groupId, childId) != null) {
+                    loginInterfaceGroups.add(groupId);
+                    break;
+                }
             }
         }
     }
