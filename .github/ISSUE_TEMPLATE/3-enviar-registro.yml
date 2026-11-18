@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         **Cómo conseguir el registro**
-        1. En RuneLite abre la configuración de **OSRS Traducción Español** y activa **Registrar textos sin traducir**.
+        1. En RuneLite abre la configuración de **OSRS Traducción Español** y activa **Activar registro colaborativo** (sección **Registro colaborativo**).
         2. Juega normalmente. El plugin va anotando los textos que salen en inglés.
         3. Abre la carpeta `.runelite\plugin-data\osrs-traduccion-es\sem-traducao`
            (en Windows: pega `%USERPROFILE%\.runelite\plugin-data\osrs-traduccion-es\sem-traducao` en la barra del Explorador).

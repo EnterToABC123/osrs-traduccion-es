@@ -248,6 +248,14 @@ final class TraduccionEspanolConfigLocalization {
         add(texts, "Seleciona o idioma das traduções", "Seleciona o idioma das traduções", "Selecciona el idioma de las traducciones");
         add(texts, "Seleciona o idioma baixado do repositório de dicionários", "Seleciona o idioma baixado do repositório de dicionários", "Selecciona el idioma descargado del repositorio de diccionarios");
         add(texts, "Correção tradução", "Correção tradução", "Corrección de traducción");
+        add(texts, "Registro colaborativo", "Registro colaborativo", "Registro colaborativo");
+        add(texts, "Ajude a traduzir: guarde os textos que ainda aparecem em inglês e envie-os",
+            "Ajude a traduzir: guarde os textos que ainda aparecem em inglês e envie-os",
+            "Ayuda a traducir: guarda los textos que aún salen en inglés y envíalos");
+        add(texts, "Ativar registro colaborativo", "Ativar registro colaborativo", "Activar registro colaborativo");
+        add(texts, "⚠ Ao ativar, o plugin salva no seu computador os textos do jogo que ainda estão em inglês (em .runelite/plugin-data/osrs-traduccion-es/sem-traducao). Você pode enviar esse arquivo no GitHub do plugin para ajudar a traduzir. Não salva chats, mensagens privadas nem nomes de outros jogadores, e o seu nome vira [player]. Nada é enviado sozinho pela internet.",
+            "⚠ Ao ativar, o plugin salva no seu computador os textos do jogo que ainda estão em inglês (em .runelite/plugin-data/osrs-traduccion-es/sem-traducao). Você pode enviar esse arquivo no GitHub do plugin para ajudar a traduzir. Não salva chats, mensagens privadas nem nomes de outros jogadores, e o seu nome vira [player]. Nada é enviado sozinho pela internet.",
+            "⚠ Al activarlo, el plugin guarda en tu computadora los textos del juego que todavía salen en inglés (en .runelite/plugin-data/osrs-traduccion-es/sem-traducao). Puedes enviar ese archivo en el GitHub del plugin para ayudar a traducir. No guarda chats, mensajes privados ni nombres de otros jugadores, y tu nombre aparece como [player]. No se envía nada solo por internet.");
         add(texts, "Opções para testar e corrigir traduções locais", "Opções para testar e corrigir traduções locais", "Opciones para probar y corregir traducciones locales");
         add(texts, "Modo desenvolvedor", "Modo desenvolvedor", "Modo desarrollador");
         add(texts, "Permite usar traduções locais e hot reload para testar correções", "Permite usar traduções locais e hot reload para testar correções", "Permite usar traducciones locales y hot reload para probar correcciones");

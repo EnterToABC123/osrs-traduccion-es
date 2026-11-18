@@ -305,6 +305,9 @@ public class TraduccionEspanolPlugin extends Plugin {
         TraduccionEspanolConfigLocalization.localize(
             changedLanguage == null ? config.translationLanguage() : changedLanguage
         );
+        if ("recordMissingTranslations".equals(event.getKey())) {
+            announceCollaborativeLog("true".equals(event.getNewValue()));
+        }
         if ("recordMissingTranslations".equals(event.getKey())
             || "translationLanguage".equals(event.getKey())) {
             updateMissingTranslationRecorder();
@@ -362,6 +365,28 @@ public class TraduccionEspanolPlugin extends Plugin {
         missingTranslationRecorder = new MissingTranslationRecorder(
             base.joinSegment("sem-traducao"), selectedLanguageFolder(), gson);
         log.info("Registrando textos sem traducao em {}", missingTranslationRecorder.getFile());
+    }
+
+    /** Aviso en el chat al activar o desactivar el registro colaborativo, para que se sepa qué hace. */
+    private void announceCollaborativeLog(boolean enabled) {
+        boolean spanish = config.translationLanguage() == TraduccionEspanolConfig.TranslationLanguage.SPANISH;
+        String text;
+        if (enabled) {
+            text = spanish
+                ? "Registro colaborativo activado: se guardan en tu computadora los textos que salen en inglés "
+                    + "(sin chats ni nombres de otros jugadores; tu nombre aparece como [player]). "
+                    + "Puedes enviarlos en el GitHub del plugin para ayudar a traducir."
+                : "Registro colaborativo ativado: os textos que aparecem em inglês são salvos no seu computador "
+                    + "(sem chats nem nomes de outros jogadores; o seu nome vira [player]). "
+                    + "Você pode enviá-los no GitHub do plugin para ajudar a traduzir.";
+        } else {
+            text = spanish ? "Registro colaborativo desactivado." : "Registro colaborativo desativado.";
+        }
+        clientThread.invokeLater(() -> {
+            if (client.getGameState() == GameState.LOGGED_IN) {
+                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", text, null);
+            }
+        });
     }
 
     private volatile DiagnosticJournal diagnosticJournal;

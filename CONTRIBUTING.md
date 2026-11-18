@@ -11,11 +11,11 @@
 
 Con eso basta. Lo revisamos, lo añadimos y llega solo a todos los jugadores (no hay que reinstalar nada).
 
-## 2. Enviar tu registro de textos sin traducir
+## 2. Registro colaborativo: enviar los textos que te salen en inglés
 
 El plugin puede anotar solo los textos que te salen en inglés mientras juegas:
 
-1. En la configuración del plugin activa **Registrar textos sin traducir**.
+1. En la configuración del plugin, sección **Registro colaborativo**, activa **Activar registro colaborativo**.
 2. Juega normalmente.
 3. Comprime el archivo `.runelite\plugin-data\osrs-traduccion-es\sem-traducao\ESP.jsonl` en un ZIP y
    envíalo con el formulario

@@ -97,14 +97,19 @@ public interface TraduccionEspanolConfig extends Config {
         return false;
     }
 
+    @ConfigSection(
+        name = "Registro colaborativo",
+        description = "Ajude a traduzir: guarde os textos que ainda aparecem em inglês e envie-os",
+        position = 1
+    )
+    String collaborativeSection = "Registro colaborativo";
+
     @ConfigItem(
         keyName = "recordMissingTranslations",
-        name = "Registrar textos sem tradução",
-        description = "Salva em .runelite/plugin-data/osrs-traduccion-es/sem-traducao os textos do jogo que ainda "
-            + "não têm tradução, para poder enviá-los e ajudar a traduzir. Não salva chats nem nomes de outros "
-            + "jogadores, e o seu nome vira [player]. Nada é enviado pela internet.",
-        section = translationCorrection,
-        position = 4
+        name = "Ativar registro colaborativo",
+        description = "⚠ Ao ativar, o plugin salva no seu computador os textos do jogo que ainda estão em inglês (em .runelite/plugin-data/osrs-traduccion-es/sem-traducao). Você pode enviar esse arquivo no GitHub do plugin para ajudar a traduzir. Não salva chats, mensagens privadas nem nomes de outros jogadores, e o seu nome vira [player]. Nada é enviado sozinho pela internet.",
+        section = collaborativeSection,
+        position = 0
     )
     default boolean recordMissingTranslations() {
         return false;
@@ -113,14 +118,14 @@ public interface TraduccionEspanolConfig extends Config {
     @ConfigSection(
         name = "Correção tradução",
         description = "Opções para testar e corrigir traduções locais",
-        position = 3
+        position = 4
     )
     String translationCorrection = "Correção tradução";
 
     @ConfigSection(
         name = "Traduções Estáticas",
         description = "Configurações de traduções para interfaces do jogo",
-        position = 1
+        position = 2
     )
     String staticTranslations = "Traduções Estáticas";
 
@@ -248,7 +253,7 @@ public interface TraduccionEspanolConfig extends Config {
     @ConfigSection(
         name = "Correções Visuais",
         description = "Ajustes de layout e apresentação",
-        position = 2
+        position = 3
     )
     String visualFixes = "Correções Visuais";
 
