@@ -708,7 +708,8 @@ public class TraduccionEspanolPlugin extends Plugin {
         }
         // Los paneles cargados después de entrar no están en la lista: se traduce la ventana principal entera
         int topLevel = client.getTopLevelInterfaceId();
-        if (config.enableSettings() && topLevel > 0 && !sidePanelGroups.contains(topLevel)) {
+        // (la ventana principal no tiene componente 0, así que no se puede comprobar si está visible)
+        if (config.enableSettings() && topLevel > 0) {
             translateInterface(topLevel);
         }
     }
