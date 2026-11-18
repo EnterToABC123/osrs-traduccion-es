@@ -97,9 +97,7 @@ public class TraduccionEspanolPlugin extends Plugin {
     private static final int MACRO_MIME_EMOTES = 188;
     private static final int CRAFTING_GOLD = 446;
     private static final int TOPLEVEL_OSRS_STRETCH = 161;
-    private static final long LOGIN_INSPECTION_WINDOW_MS = 30_000L;
     private static final int LOGIN_GROUP_SCAN_LIMIT = 900;
-    private static final int LOGIN_CHILD_SCAN_LIMIT = 200;
     private static final String REMOTE_MANIFEST_URL = RemoteTranslationService.DEFAULT_MANIFEST_URL;
     private static final int REMOTE_UPDATE_INTERVAL_MINUTES = 60;
     private static final int LOCAL_TRANSLATION_POLL_SECONDS = 2;
@@ -176,14 +174,11 @@ public class TraduccionEspanolPlugin extends Plugin {
     private volatile MissingTranslationRecorder missingTranslationRecorder;
     private volatile Filepath dataDirectory;
     private EventBus.Subscriber menuOpenedTranslationSubscriber;
-    private long loginInspectionDeadline;
-    private final Set<Integer> inspectedLoginGroups = new HashSet<>();
     private final Set<Integer> loginInterfaceGroups = new HashSet<>();
 
     @Override
     protected void startUp() throws Exception {
         log.info("[TraduccionEspanolPlugin] startUp() chamado!");
-        TraduccionEspanolConfigLocalization.start(config.translationLanguage());
         // Todos los archivos del plugin viven en su carpeta de datos de RuneLite (API Filepath).
         dataDirectory = getPluginDirectory();
         Filepath translationCacheRoot = dataDirectory.joinSegment("translations");
@@ -217,7 +212,6 @@ public class TraduccionEspanolPlugin extends Plugin {
     @Override
     protected void shutDown() {
         log.info("[TraduccionEspanolPlugin] shutDown() chamado!");
-        TraduccionEspanolConfigLocalization.stop();
         if (remoteUpdateScheduler != null) {
             remoteUpdateScheduler.shutdownNow();
             remoteUpdateScheduler = null;
@@ -235,8 +229,6 @@ public class TraduccionEspanolPlugin extends Plugin {
         lastTutorialPlayerExperienceSnapshot = "";
         lastChatboxUniverseSnapshot = "";
         lastChatOverlaySnapshot = "";
-        loginInspectionDeadline = 0L;
-        inspectedLoginGroups.clear();
         loginInterfaceGroups.clear();
         sidePanelGroups.clear();
     }
@@ -299,24 +291,13 @@ public class TraduccionEspanolPlugin extends Plugin {
             return;
         }
 
-        TraduccionEspanolConfig.TranslationLanguage changedLanguage = languageFromConfigValue(
-            event.getNewValue()
-        );
-        TraduccionEspanolConfigLocalization.localize(
-            changedLanguage == null ? config.translationLanguage() : changedLanguage
-        );
         if ("recordMissingTranslations".equals(event.getKey())) {
             announceCollaborativeLog("true".equals(event.getNewValue()));
         }
-        if ("recordMissingTranslations".equals(event.getKey())
-            || "translationLanguage".equals(event.getKey())) {
+        if ("recordMissingTranslations".equals(event.getKey())) {
             updateMissingTranslationRecorder();
         }
-        if ((!"translationLanguage".equals(event.getKey())
-            && !"translationSource".equals(event.getKey())
-            && !"translationHotReload".equals(event.getKey())
-            && !"developerMode".equals(event.getKey()))
-            || remoteTranslationService == null) {
+        if (!"developerMode".equals(event.getKey()) || remoteTranslationService == null) {
             return;
         }
 
@@ -333,24 +314,11 @@ public class TraduccionEspanolPlugin extends Plugin {
         }
     }
 
-    private TraduccionEspanolConfig.TranslationLanguage languageFromConfigValue(String value) {
-        if (value == null || value.isEmpty()) {
-            return null;
-        }
-
-        for (TraduccionEspanolConfig.TranslationLanguage language
-            : TraduccionEspanolConfig.TranslationLanguage.values()) {
-            if (value.equals(language.name())
-                || value.equals(language.toString())
-                || value.equals(language.getRepositoryFolder())) {
-                return language;
-            }
-        }
-        return null;
-    }
+    /** Carpeta de los diccionarios en español dentro del repositorio de traducciones. */
+    private static final String LANGUAGE_FOLDER = "ESP";
 
     private String selectedLanguageFolder() {
-        return config.translationLanguage().getRepositoryFolder();
+        return LANGUAGE_FOLDER;
     }
 
     private void updateMissingTranslationRecorder() {
@@ -369,19 +337,11 @@ public class TraduccionEspanolPlugin extends Plugin {
 
     /** Aviso en el chat al activar o desactivar el registro colaborativo, para que se sepa qué hace. */
     private void announceCollaborativeLog(boolean enabled) {
-        boolean spanish = config.translationLanguage() == TraduccionEspanolConfig.TranslationLanguage.SPANISH;
-        String text;
-        if (enabled) {
-            text = spanish
-                ? "Registro colaborativo activado: se guardan en tu computadora los textos que salen en inglés "
-                    + "(sin chats ni nombres de otros jugadores; tu nombre aparece como [player]). "
-                    + "Puedes enviarlos en el GitHub del plugin para ayudar a traducir."
-                : "Registro colaborativo ativado: os textos que aparecem em inglês são salvos no seu computador "
-                    + "(sem chats nem nomes de outros jogadores; o seu nome vira [player]). "
-                    + "Você pode enviá-los no GitHub do plugin para ajudar a traduzir.";
-        } else {
-            text = spanish ? "Registro colaborativo desactivado." : "Registro colaborativo desativado.";
-        }
+        String text = enabled
+            ? "Registro colaborativo activado: se guardan en tu computadora los textos que salen en inglés "
+                + "(sin chats ni nombres de otros jugadores; tu nombre aparece como [player]). "
+                + "Puedes enviarlos en el GitHub del plugin para ayudar a traducir."
+            : "Registro colaborativo desactivado.";
         clientThread.invokeLater(() -> {
             if (client.getGameState() == GameState.LOGGED_IN) {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", text, null);
@@ -489,8 +449,8 @@ public class TraduccionEspanolPlugin extends Plugin {
     }
 
     private boolean isLocalTranslationSource() {
-        return config.developerMode()
-            && config.translationSource() == TraduccionEspanolConfig.TranslationSource.LOCAL;
+        // El modo desarrollador usa los diccionarios de la carpeta 'local' y los recarga al guardarlos
+        return config.developerMode();
     }
 
     /** Carpeta fija para probar diccionarios locales: <carpeta de datos del plugin>/local. */
@@ -528,7 +488,7 @@ public class TraduccionEspanolPlugin extends Plugin {
 
     private void startLocalTranslationHotReload() {
         stopLocalTranslationHotReload();
-        if (!isLocalTranslationSource() || !config.translationHotReload()) {
+        if (!isLocalTranslationSource()) {
             return;
         }
 
@@ -551,7 +511,7 @@ public class TraduccionEspanolPlugin extends Plugin {
     }
 
     private void checkLocalTranslationHotReload() {
-        if (!isLocalTranslationSource() || !config.translationHotReload()) {
+        if (!isLocalTranslationSource()) {
             return;
         }
 
@@ -594,9 +554,7 @@ public class TraduccionEspanolPlugin extends Plugin {
         }
 
         if (config.enableWelcome() && isLoginScreenState()) {
-            loginInspectionDeadline = System.currentTimeMillis() + LOGIN_INSPECTION_WINDOW_MS;
             loginInterfaceGroups.add(groupId);
-            inspectLoginGroup(groupId);
             scheduleTranslation(groupId);
             return;
         }
@@ -680,27 +638,6 @@ public class TraduccionEspanolPlugin extends Plugin {
             || state == GameState.LOGGING_IN;
     }
 
-    private void inspectLoginGroup(int groupId) {
-        if (System.currentTimeMillis() > loginInspectionDeadline || inspectedLoginGroups.contains(groupId)) {
-            return;
-        }
-
-        Map<Integer, String> texts = new LinkedHashMap<>();
-        for (int i = 0; i < 200; i++) {
-            Widget widget = client.getWidget(groupId, i);
-            if (widget != null) {
-                collectWidgetTexts(widget, texts);
-            }
-        }
-
-        if (texts.isEmpty()) {
-            return;
-        }
-
-        inspectedLoginGroups.add(groupId);
-        log.debug("[LoginInspect] groupId={} textos={}", groupId, texts.size());
-    }
-
     @Subscribe
     public void onGameStateChanged(GameStateChanged event) {
         GameState state = event.getGameState();
@@ -719,19 +656,14 @@ public class TraduccionEspanolPlugin extends Plugin {
                 }
             }
             loginInterfaceGroups.clear();
-            inspectedLoginGroups.clear();
-            loginInspectionDeadline = 0L;
             return;
         }
         if (!config.enableWelcome() || !isLoginScreenState()) {
             return;
         }
 
-        loginInspectionDeadline = System.currentTimeMillis() + LOGIN_INSPECTION_WINDOW_MS;
-        inspectedLoginGroups.clear();
         loginInterfaceGroups.clear();
         sidePanelGroups.clear();
-        log.debug("[LoginInspect] state={}", state);
         inspectVisibleLoginGroups();
     }
 
@@ -784,33 +716,15 @@ public class TraduccionEspanolPlugin extends Plugin {
             return;
         }
 
-        if (loginInspectionDeadline == 0L || System.currentTimeMillis() > loginInspectionDeadline) {
-            loginInspectionDeadline = System.currentTimeMillis() + LOGIN_INSPECTION_WINDOW_MS;
-        }
-
         inspectVisibleLoginGroups();
     }
 
     private void inspectVisibleLoginGroups() {
         for (int groupId = 0; groupId <= LOGIN_GROUP_SCAN_LIMIT; groupId++) {
-            if (inspectedLoginGroups.contains(groupId)) {
-                continue;
+            // Una interfaz cargada siempre tiene el componente 0: basta con mirar ese
+            if (!loginInterfaceGroups.contains(groupId) && client.getWidget(groupId, 0) != null) {
+                loginInterfaceGroups.add(groupId);
             }
-
-            boolean foundAnyWidget = false;
-            for (int childId = 0; childId < LOGIN_CHILD_SCAN_LIMIT; childId++) {
-                if (client.getWidget(groupId, childId) != null) {
-                    foundAnyWidget = true;
-                    break;
-                }
-            }
-
-            if (!foundAnyWidget) {
-                continue;
-            }
-
-            loginInterfaceGroups.add(groupId);
-            inspectLoginGroup(groupId);
         }
     }
 

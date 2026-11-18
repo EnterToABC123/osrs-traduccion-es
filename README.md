@@ -30,16 +30,15 @@ Está basado en [OSRS Translate PT-BR](https://github.com/walterrezende12-tech/T
 
 ## Diferencias con el plugin original
 
-- **Español por defecto**, con nombre y configuración propios (puede convivir con el original).
-- **Diccionario en español revisado**: más de 2.100 correcciones (mayúsculas, signos `¡` `¿`, traducciones
-  a medias o equivocadas) y más de 600 entradas nuevas.
-- **Mensajes del chat con color**: el juego envía algunos mensajes con códigos como `@mes_hl_cya@`;
-  ahora se traducen y conservan su color.
-- **Registro de textos sin traducir** (opcional, desactivado por defecto): guarda en la carpeta
-  `sem-traducao` (dentro de la carpeta de datos del plugin en RuneLite) lo que el juego muestra y no está
-  en el diccionario, para poder traducirlo. Nada se envía por internet.
-- **Modo de pruebas** (Modo desenvolvedor + fuente Local): lee los JSON de la carpeta `local`
-  dentro de la carpeta de datos del plugin y los recarga al guardarlos.
+- **Solo en español**, con opciones escritas en español y ordenadas por lo que traducen.
+- **Diccionario en español revisado**: miles de correcciones (mayúsculas, signos `¡` `¿`, traducciones
+  a medias o equivocadas) y miles de entradas nuevas, con textos de quests y de Sailing.
+- **Mensajes del chat con color**: los mensajes con códigos como `@mes_hl_cya@` se traducen y conservan su color.
+- **Registro colaborativo** (opcional, desactivado por defecto): guarda en la carpeta `sem-traducao`
+  (dentro de la carpeta de datos del plugin) los textos que salen en inglés, para poder enviarlos y traducirlos.
+  No guarda chats ni nombres de otros jugadores, y tu nombre aparece como `[player]`. Nada se envía solo por internet.
+- **Modo desarrollador** (sección Desarrollo): usa los JSON de la carpeta `local` dentro de la carpeta de
+  datos del plugin y los recarga al guardarlos.
 
 ## Diccionarios
 

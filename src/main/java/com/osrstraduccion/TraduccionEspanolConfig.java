@@ -7,107 +7,28 @@ import net.runelite.client.config.ConfigSection;
 
 @ConfigGroup("osrstraduccion")
 public interface TraduccionEspanolConfig extends Config {
-    enum TranslationLanguage {
-        PORTUGUESE_BRAZIL("Português", "pt-BR"),
-        SPANISH("Español", "ESP");
-
-        private final String displayName;
-        private final String repositoryFolder;
-
-        TranslationLanguage(String displayName, String repositoryFolder) {
-            this.displayName = displayName;
-            this.repositoryFolder = repositoryFolder;
-        }
-
-        String getRepositoryFolder() {
-            return repositoryFolder;
-        }
-
-        @Override
-        public String toString() {
-            return displayName;
-        }
-    }
-
+    /** De dónde se cargan los diccionarios (uso interno: el modo desarrollador usa los locales). */
     enum TranslationSource {
-        REMOTE("Remota"),
-        LOCAL("Local");
-
-        private final String displayName;
-
-        TranslationSource(String displayName) {
-            this.displayName = displayName;
-        }
-
-        @Override
-        public String toString() {
-            return displayName;
-        }
+        REMOTE,
+        LOCAL
     }
 
-    @ConfigSection(
-        name = "Idioma",
-        description = "Seleciona o idioma das traduções",
-        position = 0
-    )
-    String languageSection = "Idioma";
-
-    @ConfigItem(
-        keyName = "translationLanguage",
-        name = "Idioma",
-        description = "Seleciona o idioma baixado do repositório de dicionários",
-        section = languageSection,
-        position = 0
-    )
-    default TranslationLanguage translationLanguage() {
-        return TranslationLanguage.SPANISH;
-    }
-
-    @ConfigItem(
-        keyName = "translationSource",
-        name = "Fonte das traduções",
-        description = "Escolhe entre os dicionários remotos e os JSONs locais da pasta 'local' "
-            + "dentro da pasta de dados do plugin no RuneLite",
-        section = translationCorrection,
-        position = 1
-    )
-    default TranslationSource translationSource() {
-        return TranslationSource.REMOTE;
-    }
-
-    @ConfigItem(
-        keyName = "translationHotReload",
-        name = "Hot reload das traduções",
-        description = "Recarrega automaticamente os JSONs locais quando forem alterados",
-        section = translationCorrection,
-        position = 3
-    )
-    default boolean translationHotReload() {
-        return true;
-    }
-
-    @ConfigItem(
-        keyName = "developerMode",
-        name = "Modo desenvolvedor",
-        description = "Permite usar traduções locais e hot reload para testar correções",
-        section = translationCorrection,
-        position = 0
-    )
-    default boolean developerMode() {
-        return false;
-    }
+    // --- Registro colaborativo ---
 
     @ConfigSection(
         name = "Registro colaborativo",
-        description = "Ajude a traduzir: guarde os textos que ainda aparecem em inglês e envie-os",
-        position = 1
+        description = "Ayuda a traducir: guarda los textos que aún salen en inglés y envíalos",
+        position = 0
     )
     String collaborativeSection = "Registro colaborativo";
 
     @ConfigItem(
         keyName = "recordMissingTranslations",
-        name = "Ativar registro colaborativo",
-        description = "⚠ Ao ativar, o plugin salva no seu computador os textos do jogo que ainda estão em inglês (em .runelite/plugin-data/osrs-traduccion-es/sem-traducao). Você pode enviar esse arquivo no GitHub do plugin para ajudar a traduzir. Não salva chats, mensagens privadas nem nomes de outros jogadores, e o seu nome vira [player]. Nada é enviado sozinho pela internet.",
+        name = "Activar registro colaborativo",
+        description = "⚠ Al activarlo, el plugin guarda en tu computadora los textos del juego que todavía salen "
+            + "en inglés (en .runelite/plugin-data/osrs-traduccion-es/sem-traducao). Puedes enviar ese archivo en "
+            + "el GitHub del plugin para ayudar a traducir. No guarda chats, mensajes privados ni nombres de otros "
+            + "jugadores, y tu nombre aparece como [player]. No se envía nada solo por internet.",
         section = collaborativeSection,
         position = 0
     )
@@ -115,81 +36,56 @@ public interface TraduccionEspanolConfig extends Config {
         return false;
     }
 
-    @ConfigSection(
-        name = "Correção tradução",
-        description = "Opções para testar e corrigir traduções locais",
-        position = 4
-    )
-    String translationCorrection = "Correção tradução";
+    // --- Qué traducir ---
 
     @ConfigSection(
-        name = "Traduções Estáticas",
-        description = "Configurações de traduções para interfaces do jogo",
-        position = 2
+        name = "Qué traducir",
+        description = "Elige qué partes del juego se traducen",
+        position = 1
     )
-    String staticTranslations = "Traduções Estáticas";
+    String whatToTranslate = "Qué traducir";
+
+    @ConfigItem(
+        keyName = "enableSettings",
+        name = "Ventanas y paneles",
+        description = "Paneles laterales (combate, cuenta, estadísticas...), ventanas del juego, ajustes y PIN del "
+            + "banco. Si lo apagas, gran parte del juego queda en inglés.",
+        section = whatToTranslate,
+        position = 0
+    )
+    default boolean enableSettings() {
+        return true;
+    }
 
     @ConfigItem(
         keyName = "enableDialogues",
-        name = "Traduzir diálogos",
-        description = "Traduz diálogos de NPCs, opções, sprites e ações",
-        section = staticTranslations,
-        position = 0
+        name = "Diálogos",
+        description = "Lo que dicen los personajes y las opciones de respuesta",
+        section = whatToTranslate,
+        position = 1
     )
     default boolean enableDialogues() {
         return true;
     }
 
     @ConfigItem(
-        keyName = "enableSkillGuide",
-        name = "Traduzir Skill Guide",
-        description = "Traduz textos do Skill Guide",
-        section = staticTranslations,
-        position = 1
-    )
-    default boolean enableSkillGuide() {
-        return true;
-    }
-
-    @ConfigItem(
-        keyName = "enableQuestJournal",
-        name = "Traduzir Quest Journal",
-        description = "Traduz textos do Quest Journal",
-        section = staticTranslations,
+        keyName = "enableGameMessages",
+        name = "Mensajes del chat",
+        description = "Mensajes del juego en el chat (acciones, examinar, avisos) y el historial de diálogos. "
+            + "Los chats de otros jugadores nunca se traducen.",
+        section = whatToTranslate,
         position = 2
     )
-    default boolean enableQuestJournal() {
-        return true;
-    }
-
-    @ConfigItem(
-        keyName = "enableAchievementDiary",
-        name = "Traduzir Achievement Diary",
-        description = "Traduz textos dos diários de conquistas",
-        section = staticTranslations,
-        position = 3
-    )
-    default boolean enableAchievementDiary() {
-        return true;
-    }
-
-    @ConfigItem(
-        keyName = "enableItems",
-        name = "Traduzir livros",
-        description = "Traduz textos de livros e notas no jogo",
-        section = staticTranslations,
-        position = 4
-    )
-    default boolean enableItems() {
+    default boolean enableGameMessages() {
         return true;
     }
 
     @ConfigItem(
         keyName = "enableMenuEntries",
-        name = "Traduzir opções de menu",
-        description = "Traduz opções de menu dos npcs, objetos e clique direito",
-        section = staticTranslations,
-        position = 5
+        name = "Menús de clic derecho",
+        description = "Opciones de los menús de personajes, objetos y del clic derecho",
+        section = whatToTranslate,
+        position = 3
     )
     default boolean enableMenuEntries() {
         return true;
@@ -197,74 +93,121 @@ public interface TraduccionEspanolConfig extends Config {
 
     @ConfigItem(
         keyName = "enableOverhead",
-        name = "Traduzir falas acima da cabeça",
-        description = "Traduz textos que aparecem acima da cabeça dos NPCs",
-        section = staticTranslations,
-        position = 6
+        name = "Frases sobre la cabeza",
+        description = "Textos que aparecen sobre la cabeza de los personajes",
+        section = whatToTranslate,
+        position = 4
     )
     default boolean enableOverhead() {
         return true;
     }
 
     @ConfigItem(
-        keyName = "enableGameMessages",
-        name = "Traduzir mensagens do jogo",
-        description = "Traduz mensagens do jogo como examinar, ações que aparecem no chat do jogo",
-        section = staticTranslations,
+        keyName = "enableQuestJournal",
+        name = "Diario de misiones",
+        description = "Diario de cada misión y pergaminos de misión completada",
+        section = whatToTranslate,
+        position = 5
+    )
+    default boolean enableQuestJournal() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "enableAchievementDiary",
+        name = "Diarios de logros",
+        description = "Tareas de los diarios de logros (Achievement Diaries)",
+        section = whatToTranslate,
+        position = 6
+    )
+    default boolean enableAchievementDiary() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "enableSkillGuide",
+        name = "Guías de habilidades",
+        description = "Lo que se desbloquea en cada nivel de cada habilidad",
+        section = whatToTranslate,
         position = 7
     )
-    default boolean enableGameMessages() {
+    default boolean enableSkillGuide() {
         return true;
     }
 
     @ConfigItem(
-        keyName = "enableWelcome",
-        name = "Traduzir boas-vindas",
-        description = "Traduz a tela e mensagens de boas-vindas/login",
-        section = staticTranslations,
+        keyName = "enableItems",
+        name = "Libros, notas y objetos",
+        description = "Libros y notas que se leen en el juego, y la vista previa de objetos",
+        section = whatToTranslate,
         position = 8
     )
-    default boolean enableWelcome() {
-        return true;
-    }
-
-    @ConfigItem(
-        keyName = "enableSettings",
-        name = "Traduzir Settings",
-        description = "Traduz textos da interface de configuracoes",
-        section = staticTranslations,
-        position = 9
-    )
-    default boolean enableSettings() {
+    default boolean enableItems() {
         return true;
     }
 
     @ConfigItem(
         keyName = "enableClueScrolls",
-        name = "Traduzir clue scrolls",
-        description = "Traduz o texto dos pergaminhos de pistas após o RuneLite identificar o original",
-        section = staticTranslations,
-        position = 10
+        name = "Pistas (clue scrolls)",
+        description = "Texto de los pergaminos de pistas, después de que RuneLite reconozca el original",
+        section = whatToTranslate,
+        position = 9
     )
     default boolean enableClueScrolls() {
         return true;
     }
 
-    @ConfigSection(
-        name = "Correções Visuais",
-        description = "Ajustes de layout e apresentação",
-        position = 3
+    @ConfigItem(
+        keyName = "enableWelcome",
+        name = "Bienvenida e inicio de sesión",
+        description = "Pantalla de inicio de sesión y pantalla de bienvenida al entrar",
+        section = whatToTranslate,
+        position = 10
     )
-    String visualFixes = "Correções Visuais";
+    default boolean enableWelcome() {
+        return true;
+    }
+
+    // --- Correcciones visuales ---
+
+    @ConfigSection(
+        name = "Correcciones visuales",
+        description = "Ajustes de presentación del texto traducido",
+        position = 2
+    )
+    String visualFixes = "Correcciones visuales";
 
     @ConfigItem(
         keyName = "enableTextWrapFix",
-        name = "Espaçamento entre linhas",
-        description = "Ajusta automaticamente a altura das linhas quando o texto traduzido é maior",
+        name = "Ajustar espacio entre líneas",
+        description = "Ajusta la altura de las líneas cuando el texto en español es más largo que el original",
         section = visualFixes,
         position = 0
     )
     default boolean enableTextWrapFix() {
         return true;
+    }
+
+    // --- Desarrollo ---
+
+    @ConfigSection(
+        name = "Desarrollo",
+        description = "Solo para quien prueba traducciones antes de publicarlas",
+        position = 3,
+        closedByDefault = true
+    )
+    String development = "Desarrollo";
+
+    @ConfigItem(
+        keyName = "developerMode",
+        name = "Modo desarrollador",
+        description = "Usa los diccionarios de la carpeta 'local' (dentro de la carpeta de datos del plugin) en vez "
+            + "de los descargados, los recarga al guardarlos y anota un diario de diagnóstico. Los jugadores "
+            + "normales no lo necesitan.",
+        section = development,
+        position = 0
+    )
+    default boolean developerMode() {
+        return false;
     }
 }
