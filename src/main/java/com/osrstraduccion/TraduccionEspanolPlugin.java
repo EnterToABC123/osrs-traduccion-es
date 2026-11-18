@@ -657,6 +657,7 @@ public class TraduccionEspanolPlugin extends Plugin {
                 }
             }
             loginInterfaceGroups.clear();
+            translatePanelsOnNextTick = true;
             return;
         }
         if (!config.enableWelcome() || !isLoginScreenState()) {
@@ -677,6 +678,8 @@ public class TraduccionEspanolPlugin extends Plugin {
      */
     private final Set<Integer> sidePanelGroups = new HashSet<>();
     private int sidePanelRetranslateFrames;
+    /** Al entrar o cambiar de mundo: traducir los paneles en cuanto el juego los tenga montados. */
+    private boolean translatePanelsOnNextTick;
 
     @Subscribe
     public void onVarClientIntChanged(VarClientIntChanged event) {
@@ -703,10 +706,19 @@ public class TraduccionEspanolPlugin extends Plugin {
                 translateInterface(groupId);
             }
         }
+        // Los paneles cargados después de entrar no están en la lista: se traduce la ventana principal entera
+        int topLevel = client.getTopLevelInterfaceId();
+        if (config.enableSettings() && topLevel > 0 && !sidePanelGroups.contains(topLevel)) {
+            translateInterface(topLevel);
+        }
     }
 
     @Subscribe
     public void onGameTick(GameTick event) {
+        if (translatePanelsOnNextTick) {
+            translatePanelsOnNextTick = false;
+            sidePanelRetranslateFrames = 3;
+        }
         if (!groupsToRetranslate.isEmpty()) {
             for (int groupId : groupsToRetranslate) {
                 translateInterface(groupId);
@@ -977,10 +989,16 @@ public class TraduccionEspanolPlugin extends Plugin {
             }
         }
 
+        // Las interfaces montadas dentro de otra (paneles laterales dentro de la ventana principal, el chat...)
+        // se traducen con su propio número: así usan su diccionario y sus reglas de privacidad.
         Widget[] nestedChildren = widget.getNestedChildren();
         if (nestedChildren != null) {
             for (Widget child : nestedChildren) {
-                translateWidget(child, interfaceId);
+                int group = child.getId() >>> 16;
+                if (group == CHATBOX_UNIVERSE || group == CHAT_OVERLAY) {
+                    continue; // el chat tiene su propio tratamiento (y lleva mensajes de otros jugadores)
+                }
+                translateWidget(child, group > 0 && group < 0xFFFF ? group : interfaceId);
             }
         }
     }
