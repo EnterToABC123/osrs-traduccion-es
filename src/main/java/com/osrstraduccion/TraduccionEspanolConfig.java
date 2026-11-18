@@ -188,24 +188,18 @@ public interface TraduccionEspanolConfig extends Config {
         return true;
     }
 
-    // --- Desarrollo ---
+    // --- Desarrollo (oculto) ---
 
-    @ConfigSection(
-        name = "Desarrollo",
-        description = "Solo para quien prueba traducciones antes de publicarlas",
-        position = 3,
-        closedByDefault = true
-    )
-    String development = "Desarrollo";
-
+    /**
+     * Solo para probar traducciones antes de publicarlas: usa los diccionarios de la carpeta 'local' (dentro de
+     * la carpeta de datos del plugin), los recarga al guardarlos y anota un diario de diagnóstico. Está oculta
+     * porque a un jugador normal le dejaría el juego en inglés; se activa a mano en la configuración de RuneLite.
+     */
     @ConfigItem(
         keyName = "developerMode",
         name = "Modo desarrollador",
-        description = "Usa los diccionarios de la carpeta 'local' (dentro de la carpeta de datos del plugin) en vez "
-            + "de los descargados, los recarga al guardarlos y anota un diario de diagnóstico. Los jugadores "
-            + "normales no lo necesitan.",
-        section = development,
-        position = 0
+        description = "Solo para probar traducciones antes de publicarlas",
+        hidden = true
     )
     default boolean developerMode() {
         return false;

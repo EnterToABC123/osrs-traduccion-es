@@ -37,8 +37,8 @@ Está basado en [OSRS Translate PT-BR](https://github.com/walterrezende12-tech/T
 - **Registro colaborativo** (opcional, desactivado por defecto): guarda en la carpeta `sem-traducao`
   (dentro de la carpeta de datos del plugin) los textos que salen en inglés, para poder enviarlos y traducirlos.
   No guarda chats ni nombres de otros jugadores, y tu nombre aparece como `[player]`. Nada se envía solo por internet.
-- **Modo desarrollador** (sección Desarrollo): usa los JSON de la carpeta `local` dentro de la carpeta de
-  datos del plugin y los recarga al guardarlos.
+- **Modo desarrollador** (opción oculta, solo para probar traducciones): usa los JSON de la carpeta `local`
+  dentro de la carpeta de datos del plugin y los recarga al guardarlos.
 
 ## Diccionarios
 
