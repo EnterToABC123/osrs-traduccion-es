@@ -139,6 +139,7 @@ public class TraduccionEspanolPlugin extends Plugin {
     private static final int[] SETTINGS_INTERFACES = {
         SETTINGS,
         BANK_PIN,
+        InterfaceID.BANK_SIDE_LOCKS,
         TOPLEVEL_OSRS_STRETCH,
     };
 
