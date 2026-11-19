@@ -140,6 +140,7 @@ public class TraduccionEspanolPlugin extends Plugin {
         SETTINGS,
         BANK_PIN,
         InterfaceID.BANK_SIDE_LOCKS,
+        InterfaceID.EQUIPMENT,
         TOPLEVEL_OSRS_STRETCH,
     };
 
@@ -718,10 +719,14 @@ public class TraduccionEspanolPlugin extends Plugin {
     @Subscribe
     public void onGameTick(GameTick event) {
         // Por si la ventana de Ajustes cambió sin un clic (desplazarse, escribir en el buscador)
-        if (config.enableSettings() && isVisible(SETTINGS)) {
-            translateInterface(SETTINGS);
-        }
+        // y la de equipo, que vuelve a escribir los bonus al ponerse o quitarse algo
         if (config.enableSettings()) {
+            if (isVisible(SETTINGS)) {
+                translateInterface(SETTINGS);
+            }
+            if (isVisible(InterfaceID.EQUIPMENT)) {
+                translateInterface(InterfaceID.EQUIPMENT);
+            }
             translateBankMenu();
         }
         if (translatePanelsOnNextTick) {
