@@ -851,10 +851,15 @@ public class TraduccionEspanolPlugin extends Plugin {
         }
     }
 
-    /** Recuadros que salen al pasar el ratón por una estadística o una plegaria. */
+    /**
+     * Textos que el juego cambia sin abrir una ventana: recuadros al pasar el ratón por una estadística o una
+     * plegaria, y la pregunta del juego sobre el chat ("Enter amount:", buscar en el banco). De la ventana del
+     * chat solo se toca esa pregunta, nunca los mensajes.
+     */
     private static final int[] HOVER_TOOLTIPS = {
         InterfaceID.Stats.TOOLTIP,
         InterfaceID.Prayerbook.TOOLTIP,
+        InterfaceID.Chatbox.MES_TEXT,
     };
     private final String[] lastHoverTooltipText = new String[HOVER_TOOLTIPS.length];
 
