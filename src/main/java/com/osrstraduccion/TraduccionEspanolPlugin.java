@@ -720,6 +720,9 @@ public class TraduccionEspanolPlugin extends Plugin {
         if (config.enableSettings() && isVisible(SETTINGS)) {
             translateInterface(SETTINGS);
         }
+        if (config.enableSettings()) {
+            translateBankMenu();
+        }
         if (translatePanelsOnNextTick) {
             translatePanelsOnNextTick = false;
             sidePanelRetranslateFrames = 3;
@@ -825,6 +828,7 @@ public class TraduccionEspanolPlugin extends Plugin {
             if (isVisible(SETTINGS)) {
                 clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(SETTINGS)));
             }
+            clientThread.invokeLater(() -> clientThread.invokeLater(this::translateBankMenu));
         }
 
         if (!skillGuideOpen || !config.enableSkillGuide()) {
@@ -915,6 +919,19 @@ public class TraduccionEspanolPlugin extends Plugin {
     private boolean isVisible(int interfaceId) {
         Widget root = client.getWidget(interfaceId, 0);
         return root != null && !root.isHidden();
+    }
+
+    /** Menú de ajustes del banco: solo sus textos (título, opciones, rellenos), nunca los objetos del banco. */
+    private void translateBankMenu() {
+        Widget menu = client.getWidget(InterfaceID.Bankmain.MENU_CONTAINER);
+        if (menu == null || menu.isHidden()) {
+            return;
+        }
+        int bank = InterfaceID.Bankmain.MENU_CONTAINER >>> 16;
+        translateWidget(client.getWidget(InterfaceID.Bankmain.TITLE), bank);
+        for (int id = InterfaceID.Bankmain.DROPDOWN; id <= InterfaceID.Bankmain.BANK_FILLER_CONFIRM; id++) {
+            translateWidget(client.getWidget(id), bank);
+        }
     }
 
     private int findVisibleInterface(int[] interfaceIds) {
