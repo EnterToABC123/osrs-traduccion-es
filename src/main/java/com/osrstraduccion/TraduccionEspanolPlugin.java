@@ -141,6 +141,8 @@ public class TraduccionEspanolPlugin extends Plugin {
         BANK_PIN,
         InterfaceID.BANK_SIDE_LOCKS,
         InterfaceID.EQUIPMENT,
+        InterfaceID.PORT_TASK_BOARD,
+        InterfaceID.PORT_TASK_INFO,
         TOPLEVEL_OSRS_STRETCH,
     };
 
@@ -826,13 +828,12 @@ public class TraduccionEspanolPlugin extends Plugin {
         examinePluginBridge.restoreEnglishOption(event, this);
 
         if (config.enableSettings()) {
-            Widget bankPinRoot = client.getWidget(BANK_PIN, 0);
-            if (bankPinRoot != null && !bankPinRoot.isHidden()) {
-                clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(BANK_PIN)));
-            }
-            // La ventana de Ajustes se vuelve a escribir en inglés al cambiar de categoría o buscar
-            if (isVisible(SETTINGS)) {
-                clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(SETTINGS)));
+            // Ventanas que el juego vuelve a escribir en inglés al hacer clic dentro de ellas (cambiar de
+            // categoría en Ajustes, elegir una tarea en la pizarra del puerto, teclear el PIN...)
+            for (int interfaceId : SETTINGS_INTERFACES) {
+                if (interfaceId != TOPLEVEL_OSRS_STRETCH && isVisible(interfaceId)) {
+                    clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(interfaceId)));
+                }
             }
             clientThread.invokeLater(() -> clientThread.invokeLater(this::translateBankMenu));
         }
