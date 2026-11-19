@@ -144,6 +144,7 @@ public class TraduccionEspanolPlugin extends Plugin {
         InterfaceID.PORT_TASK_BOARD,
         InterfaceID.PORT_TASK_INFO,
         InterfaceID.FAIRYRINGS,
+        InterfaceID.SAILING_BOAT_SELECTION,
         TOPLEVEL_OSRS_STRETCH,
     };
 
