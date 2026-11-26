@@ -57,7 +57,7 @@ import java.util.regex.Pattern;
 @PluginDescriptor(
     name = "OSRS Traducción Español",
     internalName = "osrs-traduccion-es",
-    description = "Traduce OSRS al español (basado en OSRS Translate PT-BR de Walter Rezende)",
+    description = "Traduce OSRS al español",
     tags = {"translate", "spanish", "espanol", "traduccion"}
 )
 public class TraduccionEspanolPlugin extends Plugin {
