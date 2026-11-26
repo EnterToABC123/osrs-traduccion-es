@@ -3,7 +3,7 @@
 Plugin de RuneLite que traduce Old School RuneScape al español: diálogos, opciones, menús, mensajes del juego,
 diarios de misiones y de logros, libros, objetos y más.
 
-> **🚧 En mejora constante:** la traducción todavía no es perfecta. Se actualiza **todos los días**,
+> **🔄 Se actualiza constantemente:** la traducción todavía no es perfecta. Se actualiza **todos los días**,
 > corrigiendo errores y traduciendo textos nuevos del juego (quests, Sailing, menús...). Si ves algo en
 > inglés o mal traducido, puedes avisar en [Issues](https://github.com/EnterToABC123/osrs-traduccion-es/issues/new/choose).
 > Las traducciones nuevas llegan solas: no hace falta reinstalar el plugin.
