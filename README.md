@@ -1,5 +1,7 @@
 # OSRS Traducción Español
 
+*Spanish translation plugin for Old School RuneScape (RuneLite Plugin Hub). Dialogue, quests, menus, game messages and skill guides in Spanish, updated constantly.*
+
 Plugin de RuneLite que traduce Old School RuneScape al español: diálogos, opciones, menús, mensajes del juego,
 diarios de misiones y de logros, libros, objetos y más.
 
