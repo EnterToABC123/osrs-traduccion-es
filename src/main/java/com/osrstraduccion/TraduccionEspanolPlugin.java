@@ -174,6 +174,8 @@ public class TraduccionEspanolPlugin extends Plugin {
     private String lastTutorialPlayerExperienceSnapshot = "";
     private String lastChatboxUniverseSnapshot = "";
     private String lastChatOverlaySnapshot = "";
+    private String lastSkillGuideSnapshot = "";
+    private final SkillGuideOverviewTranslator overviewTranslator = new SkillGuideOverviewTranslator();
     private ScheduledExecutorService remoteUpdateScheduler;
     private ScheduledExecutorService localTranslationHotReloadScheduler;
     private volatile String localTranslationFingerprint = "";
@@ -236,6 +238,8 @@ public class TraduccionEspanolPlugin extends Plugin {
         lastTutorialPlayerExperienceSnapshot = "";
         lastChatboxUniverseSnapshot = "";
         lastChatOverlaySnapshot = "";
+        lastSkillGuideSnapshot = "";
+        overviewTranslator.reset();
         loginInterfaceGroups.clear();
         sidePanelGroups.clear();
     }
@@ -456,8 +460,23 @@ public class TraduccionEspanolPlugin extends Plugin {
     }
 
     private boolean isLocalTranslationSource() {
-        // El modo desarrollador usa los diccionarios de la carpeta 'local' y los recarga al guardarlos
-        return config.developerMode();
+        // El modo desarrollador usa los diccionarios de la carpeta 'local' y los recarga al guardarlos.
+        // Si esa carpeta no tiene diccionarios (por ejemplo, quedó activado el modo desarrollador de una
+        // versión de prueba), se usan las traducciones remotas para no dejar el juego sin traducir.
+        return config.developerMode() && hasLocalTranslations();
+    }
+
+    private boolean hasLocalTranslations() {
+        Filepath directory = localTranslationDirectory();
+        if (directory == null || !directory.isDirectory()) {
+            return false;
+        }
+        for (String fileName : RemoteTranslationService.REQUIRED_FILES) {
+            if (directory.joinSegment(fileName).isFile()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Carpeta fija para probar diccionarios locales: <carpeta de datos del plugin>/local. */
@@ -476,6 +495,10 @@ public class TraduccionEspanolPlugin extends Plugin {
             );
             stopRemoteTranslationUpdater();
             return;
+        }
+        if (config.developerMode()) {
+            log.warn("Modo desarrollador activo pero sin diccionarios en {}; usando traducciones remotas",
+                localTranslationDirectory());
         }
 
         translationRepository.configureRemoteCacheDirectory(
@@ -743,6 +766,15 @@ public class TraduccionEspanolPlugin extends Plugin {
             }
             groupsToRetranslate.clear();
         }
+        // La guía de habilidades rellena el resumen y las listas con scripts después de abrirse o al cambiar de
+        // pestaña sin el menú "View": si cambió algún texto, se vuelve a traducir en el siguiente fotograma.
+        if (skillGuideOpen && config.enableSkillGuide()) {
+            String guideSnapshot = buildInterfaceTextSnapshot(skillGuideInterfaceId);
+            if (!guideSnapshot.equals(lastSkillGuideSnapshot)) {
+                lastSkillGuideSnapshot = guideSnapshot;
+                skillGuideNeedsTranslation = true;
+            }
+        }
         if (!config.enableWelcome() || !isLoginScreenState()) {
             return;
         }
@@ -809,6 +841,22 @@ public class TraduccionEspanolPlugin extends Plugin {
             return "";
         }
 
+        StringBuilder snapshot = new StringBuilder();
+        for (Map.Entry<Integer, String> entry : texts.entrySet()) {
+            snapshot.append(entry.getKey()).append('=').append(entry.getValue()).append('\n');
+        }
+        return snapshot.toString();
+    }
+
+    /** Como buildWidgetTextSnapshot, pero recorre todos los componentes de la ventana (no solo el 0). */
+    private String buildInterfaceTextSnapshot(int interfaceId) {
+        Map<Integer, String> texts = new LinkedHashMap<>();
+        for (int i = 0; i < 100; i++) {
+            Widget widget = client.getWidget(interfaceId, i);
+            if (widget != null && !widget.isHidden()) {
+                collectWidgetTexts(widget, texts);
+            }
+        }
         StringBuilder snapshot = new StringBuilder();
         for (Map.Entry<Integer, String> entry : texts.entrySet()) {
             snapshot.append(entry.getKey()).append('=').append(entry.getValue()).append('\n');
@@ -920,9 +968,16 @@ public class TraduccionEspanolPlugin extends Plugin {
             skillGuideOpen = false;
             skillGuideNeedsTranslation = false;
             skillGuideInterfaceId = SKILL_GUIDE;
+            lastSkillGuideSnapshot = "";
+            overviewTranslator.reset();
             return;
         }
         skillGuideInterfaceId = visibleSkillGuide;
+
+        // Resumen de la guía nueva: palabra por palabra en el juego, se traduce por párrafos
+        if (visibleSkillGuide == SKILL_GUIDE_ALTERNATE) {
+            overviewTranslator.translate(client, overviewLookup);
+        }
 
         if (skillGuideNeedsTranslation) {
             skillGuideNeedsTranslation = false;
@@ -1036,6 +1091,30 @@ public class TraduccionEspanolPlugin extends Plugin {
         }
     }
 
+    private final SkillGuideOverviewTranslator.Lookup overviewLookup = new SkillGuideOverviewTranslator.Lookup() {
+        @Override
+        public String translate(String english) {
+            String lookup = normalizeLookupText(cleanText(english));
+            if (lookup.isEmpty()) {
+                return null;
+            }
+            TranslationState state = translationState;
+            TranslationDomain domain = domainForInterface(SKILL_GUIDE_ALTERNATE, state);
+            String translation = TranslationLookupHelper.findTranslation(domain.translations, domain.regexPatterns, lookup);
+            diagOnce("interfaz", SKILL_GUIDE_ALTERNATE + " resumen",
+                translation == null ? "sin_traducir" : "traducido", english, translation);
+            return translation;
+        }
+
+        @Override
+        public void missing(String english) {
+            String lookup = normalizeLookupText(cleanText(english));
+            if (!lookup.isEmpty() && !domainForInterface(SKILL_GUIDE_ALTERNATE, translationState).values.contains(lookup)) {
+                recordMissingTranslation("translations_skills.json", "resumen guía " + SKILL_GUIDE_ALTERNATE, lookup);
+            }
+        }
+    };
+
     private void translateInterface(int interfaceId) {
         for (int i = 0; i < 100; i++) {
             Widget widget = client.getWidget(interfaceId, i);
@@ -1049,6 +1128,10 @@ public class TraduccionEspanolPlugin extends Plugin {
         // Los mensajes privados de otros jugadores no se traducen ni se registran: se salta toda esa interfaz
         // aunque venga anidada dentro de la ventana principal (161).
         if (widget == null || (widget.getId() >>> 16) == PRIVATE_CHAT) {
+            return;
+        }
+        // Las palabras sueltas del resumen de la guía las traduce SkillGuideOverviewTranslator por párrafos
+        if (SkillGuideOverviewTranslator.isOverviewContainer(widget)) {
             return;
         }
 
