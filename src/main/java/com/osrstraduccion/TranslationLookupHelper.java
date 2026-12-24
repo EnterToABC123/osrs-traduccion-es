@@ -279,6 +279,49 @@ final class TranslationLookupHelper
     private static final Pattern COLORED_SEGMENT = Pattern.compile(
         "(" + COLOR_TAG + ")(.*?)(</col>|(?=<col)|$)", Pattern.DOTALL);
 
+    private static final Pattern GUIDE_TITLE = Pattern.compile("^(.+) - (.+?) \\(Members Only\\)\\s*$");
+    private static final Pattern GUIDE_LEVEL = Pattern.compile("([Ll])evel (\\d+) (\\w+)");
+    private static final String GUIDE_REQUIRES = "<br>Requires: ";
+
+    /**
+     * Guía de habilidades: los requisitos ("Iron helm / Requires: Level 14 Construction") y los títulos se traducen
+     * por partes, porque hay cientos de combinaciones. El color de cada requisito dice si se cumple: se conserva.
+     */
+    static String translateSkillGuide(String text, Map<String, String> translations, List<PatternEntry> patterns)
+    {
+        int at = text.indexOf(GUIDE_REQUIRES);
+        if (at > 0)
+        {
+            String requirements = GUIDE_LEVEL.matcher(text.substring(at + GUIDE_REQUIRES.length()))
+                .replaceAll("$1evel $2 de $3").replace("Level ", "Nivel ").replace("level ", "nivel ");
+            return guidePart(text.substring(0, at), translations, patterns) + "<br>Requiere: " + requirements;
+        }
+        Matcher title = GUIDE_TITLE.matcher(text);
+        if (title.matches())
+        {
+            return title.group(1) + " - " + guidePart(title.group(2), translations, patterns) + " (Solo miembros)";
+        }
+        String clean = cleanGuideText(text);
+        String translation = findTranslation(translations, patterns, clean);
+        if (translation == null && clean.endsWith(" - Members Only"))
+        {
+            String category = clean.substring(0, clean.length() - " - Members Only".length());
+            translation = guidePart(category, translations, patterns) + " - Solo miembros";
+        }
+        return translation;
+    }
+
+    private static String guidePart(String text, Map<String, String> translations, List<PatternEntry> patterns)
+    {
+        String translation = findTranslation(translations, patterns, cleanGuideText(text));
+        return translation == null ? text : translation;
+    }
+
+    private static String cleanGuideText(String text)
+    {
+        return HTML_TAG.matcher(text.replace("<br>", " ")).replaceAll("").trim().replaceAll("\\s+", " ");
+    }
+
     /**
      * Recoloca en la traducción las partes coloreadas del mensaje original.
      * Ej.: original "GE average <col=00ff00>1,793</col>" y traducción "promedio GE 1,793"

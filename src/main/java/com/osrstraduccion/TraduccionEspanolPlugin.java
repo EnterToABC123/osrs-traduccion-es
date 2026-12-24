@@ -889,17 +889,9 @@ public class TraduccionEspanolPlugin extends Plugin {
             clientThread.invokeLater(() -> clientThread.invokeLater(this::translateBankMenu));
         }
 
-        if (!skillGuideOpen || !config.enableSkillGuide()) {
-            return;
-        }
-
-        String option = event.getMenuOption();
-        log.debug("[DEBUG MenuOptionClicked] option='{}' target='{}' action={}",
-            option, event.getMenuTarget(), event.getMenuAction());
-        String englishOption = reverseTranslateMenuOption(option);
-        if ("View".equals(option) || "View".equals(englishOption)) {
-            skillGuideNeedsTranslation = true;
-            translateInterface(skillGuideInterfaceId);
+        // La guía de habilidades también se vuelve a escribir en inglés al cambiar de categoría
+        if (skillGuideOpen && config.enableSkillGuide()) {
+            clientThread.invokeLater(() -> clientThread.invokeLater(() -> translateInterface(skillGuideInterfaceId)));
         }
     }
 
@@ -1222,7 +1214,9 @@ public class TraduccionEspanolPlugin extends Plugin {
             return null;
         }
 
-        String translation = TranslationLookupHelper.findTranslation(domain.translations, domain.regexPatterns, lookup);
+        String translation = contains(SKILL_GUIDE_INTERFACES, interfaceId)
+            ? TranslationLookupHelper.translateSkillGuide(originalText, domain.translations, domain.regexPatterns)
+            : TranslationLookupHelper.findTranslation(domain.translations, domain.regexPatterns, lookup);
 
         // La ventana del chat (162) también muestra mensajes que el juego escribe directamente en ella, sin
         // evento ChatMessage (p. ej. "You have herb boxes waiting to be collected at NMZ." al entrar).
@@ -1301,7 +1295,7 @@ public class TraduccionEspanolPlugin extends Plugin {
             return new TranslationDomain(
                 state.translationsSkills,
                 state.translationSkillsValues,
-                Collections.emptyList()
+                state.regexSkillsTranslations
             );
         }
         if (interfaceId == QUEST_JOURNAL_MINIMAP
@@ -1915,6 +1909,7 @@ public class TraduccionEspanolPlugin extends Plugin {
         private final List<TranslationLookupHelper.PatternEntry> regexOverheadTranslations;
         private final List<TranslationLookupHelper.PatternEntry> regexGameMessageTranslations;
         private final List<TranslationLookupHelper.PatternEntry> regexWelcomeTranslations;
+        private final List<TranslationLookupHelper.PatternEntry> regexSkillsTranslations;
         private final Map<String, String> reverseTranslationsMenu;
 
         private TranslationState(
@@ -1939,6 +1934,7 @@ public class TraduccionEspanolPlugin extends Plugin {
             List<TranslationLookupHelper.PatternEntry> regexOverheadTranslations,
             List<TranslationLookupHelper.PatternEntry> regexGameMessageTranslations,
             List<TranslationLookupHelper.PatternEntry> regexWelcomeTranslations,
+            List<TranslationLookupHelper.PatternEntry> regexSkillsTranslations,
             Map<String, String> reverseTranslationsMenu
         ) {
             this.translations = translations;
@@ -1962,6 +1958,7 @@ public class TraduccionEspanolPlugin extends Plugin {
             this.regexOverheadTranslations = regexOverheadTranslations;
             this.regexGameMessageTranslations = regexGameMessageTranslations;
             this.regexWelcomeTranslations = regexWelcomeTranslations;
+            this.regexSkillsTranslations = regexSkillsTranslations;
             this.reverseTranslationsMenu = reverseTranslationsMenu;
         }
 
@@ -1984,6 +1981,7 @@ public class TraduccionEspanolPlugin extends Plugin {
                 Collections.emptySet(),
                 Collections.emptySet(),
                 Collections.emptySet(),
+                Collections.emptyList(),
                 Collections.emptyList(),
                 Collections.emptyList(),
                 Collections.emptyList(),
@@ -2093,6 +2091,7 @@ public class TraduccionEspanolPlugin extends Plugin {
                 TranslationLookupHelper.compileRegexTranslations(translationsOverhead),
                 TranslationLookupHelper.compileRegexTranslations(translationsGameMessage),
                 TranslationLookupHelper.compileRegexTranslations(translationsWelcome),
+                TranslationLookupHelper.compileRegexTranslations(translationsSkills),
                 buildReverseMenuMap(translationsMenu)
             );
 
